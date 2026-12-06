@@ -1,45 +1,27 @@
 # AVLGI AWS Deployment & Cost Control Guide
 
+> **Note:** For a complete beginner-friendly walkthrough, see [../README_FOR_FRIEND.md](../README_FOR_FRIEND.md), [../DEPLOYMENT_GUIDE.md](../DEPLOYMENT_GUIDE.md), and [../COST_GUIDE.md](../COST_GUIDE.md).
+
 ## Important Cost-Control Notice
 
-This project is designed to run completely locally at **$0.00 cost**. Do **not** deploy to AWS until you have explicitly verified your AWS account billing alerts and budget limits.
+This project runs locally at **$0.00 AWS cost** (`APP_MODE=LOCAL`). Do **not** assume Free Tier eligibility or AWS credits when deploying to AWS; charges depend on your account eligibility, region, usage, storage, and current pricing.
 
-- **No EC2 / RDS / NAT Gateway / API Gateway** (uses Lambda Function URLs).
+- **No EC2 / RDS / NAT Gateway / Docker** (uses Lambda Function URLs).
 - **DynamoDB On-Demand (`PAY_PER_REQUEST`)** avoids fixed hourly provisioned capacity costs.
 - **Private S3 Bucket** with `BlockPublicAccess` enabled; access is via short-lived presigned URLs only.
 
-## Prerequisites (Only When Ready to Deploy)
+## Quick Deployment Using the Wizard
 
-1. Install Python dependencies:
+1. Configure an `avlgi` AWS CLI profile (`aws configure sso --profile avlgi` or `aws configure --profile avlgi`).
+2. Verify identity:
    ```bash
-   pip install -r backend/requirements.txt
+   aws sts get-caller-identity --profile avlgi
    ```
-2. Configure AWS CLI credentials (`aws configure`) for your target region (default: `ap-south-1`).
-
-## Step 1: Preview Deployment (Dry Run)
-
-```bash
-python3 scripts/deploy_aws.py --region ap-south-1 --bucket avlgi-assets-<unique-suffix>
-```
-
-## Step 2: Execute Deployment (Requires Explicit Flag)
-
-```bash
-python3 scripts/deploy_aws.py --region ap-south-1 --bucket avlgi-assets-<unique-suffix> --confirm-deploy
-```
-
-## Step 3: Switch `.env` to AWS Mode
-
-Update `.env` with the printed `COGNITO_USER_POOL_ID`, `COGNITO_APP_CLIENT_ID`, and set:
-```env
-APP_MODE=AWS
-AWS_REGION=ap-south-1
-S3_BUCKET_NAME=avlgi-assets-<unique-suffix>
-```
-
-## Step 4: Seed Data & Verify Resources
-
-```bash
-python3 scripts/seed_demo_data.py
-python3 scripts/verify_resources.py --mode aws --region ap-south-1 --bucket avlgi-assets-<unique-suffix>
-```
+3. Run the one-command setup and deployment wizard:
+   ```bash
+   ./setup_aws.sh
+   ```
+4. Launch the frontend against your live AWS backend:
+   ```bash
+   ./start_aws_frontend.sh
+   ```

@@ -70,44 +70,21 @@ def verify_local() -> bool:
     return ok
 
 
-def verify_aws(region: str, bucket_name: str) -> bool:
-    import boto3
-    from botocore.exceptions import ClientError
-
-    ddb = boto3.client("dynamodb", region_name=region)
-    s3 = boto3.client("s3", region_name=region)
-    lam = boto3.client("lambda", region_name=region)
-
-    print(f"Verifying AVLGI AWS resources in {region}...")
-    for tname in ["AVLGI_Users", "AVLGI_Wings", "AVLGI_Events"]:
-        try:
-            info = ddb.describe_table(TableName=tname)["Table"]
-            print(f" [OK] DynamoDB {tname}: {info['TableStatus']} ({info['ItemCount']} items)")
-        except ClientError as exc:
-            print(f" [MISSING] DynamoDB {tname}: {exc.response['Error']['Code']}")
-
-    try:
-        s3.head_bucket(Bucket=bucket_name)
-        print(f" [OK] S3 Bucket: {bucket_name}")
-    except ClientError:
-        print(f" [MISSING] S3 Bucket: {bucket_name}")
-
-    for fn in ["avlgi-auth", "avlgi-members", "avlgi-wings", "avlgi-events", "avlgi-notifications"]:
-        try:
-            conf = lam.get_function_configuration(FunctionName=fn)
-            print(f" [OK] Lambda {fn}: {conf['Runtime']} ({conf['State']})")
-        except ClientError:
-            print(f" [MISSING] Lambda {fn}")
-    return True
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Verify AVLGI local or AWS resources.")
     parser.add_argument("--mode", choices=["local", "aws"], default="local")
-    parser.add_argument("--region", default=settings.AWS_REGION)
-    parser.add_argument("--bucket", default=settings.S3_BUCKET_NAME)
+    parser.add_argument("--manifest", default=str(BASE_DIR / "deployment_manifest.json"))
+    parser.add_argument("--profile", default=None)
+    parser.add_argument("--region", default=None)
     args = parser.parse_args()
     if args.mode == "local":
         sys.exit(0 if verify_local() else 1)
     else:
-        verify_aws(args.region, args.bucket)
+        from verify_aws import verify_aws_deployment
+
+        ok = verify_aws_deployment(
+            manifest_path=Path(args.manifest),
+            profile=args.profile,
+            region=args.region,
+        )
+        sys.exit(0 if ok else 1)

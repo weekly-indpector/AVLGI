@@ -28,22 +28,22 @@
           "Sid": "CloudWatchLogs",
           "Effect": "Allow",
           "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
-          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-auth*:*"
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/${LAMBDA_PREFIX}-auth*:*"
         },
         {
           "Sid": "UsersTableReadWrite",
           "Effect": "Allow",
           "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query", "dynamodb:Scan"],
           "Resource": [
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*"
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}/index/*"
           ]
         },
         {
           "Sid": "WingsReadOnly",
           "Effect": "Allow",
           "Action": ["dynamodb:GetItem", "dynamodb:Scan"],
-          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings"
+          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_WINGS_TABLE}"
         },
         {
           "Sid": "CognitoPoolClientFlows",
@@ -73,23 +73,23 @@
           "Sid": "CloudWatchLogs",
           "Effect": "Allow",
           "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
-          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-members*:*"
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/${LAMBDA_PREFIX}-members*:*"
         },
         {
           "Sid": "UsersAndWingsAccess",
           "Effect": "Allow",
           "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query", "dynamodb:Scan"],
           "Resource": [
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings"
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}/index/*",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_WINGS_TABLE}"
           ]
         },
         {
           "Sid": "WelcomeNotificationWrite",
           "Effect": "Allow",
           "Action": ["dynamodb:PutItem"],
-          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events"
+          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_EVENTS_TABLE}"
         },
         {
           "Sid": "CognitoAdminManageUsers",
@@ -117,26 +117,26 @@
           "Sid": "CloudWatchLogs",
           "Effect": "Allow",
           "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
-          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-wings*:*"
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/${LAMBDA_PREFIX}-wings*:*"
         },
         {
           "Sid": "WingsReadWriteAndStatsRead",
           "Effect": "Allow",
           "Action": ["dynamodb:GetItem", "dynamodb:Scan", "dynamodb:Query"],
           "Resource": [
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings/index/*",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events/index/*"
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_WINGS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_WINGS_TABLE}/index/*",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}/index/*",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_EVENTS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_EVENTS_TABLE}/index/*"
           ]
         },
         {
           "Sid": "WingsUpdate",
           "Effect": "Allow",
           "Action": ["dynamodb:UpdateItem"],
-          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings"
+          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_WINGS_TABLE}"
         },
         {
           "Sid": "CognitoTokenValidation",
@@ -153,7 +153,7 @@
           "Sid": "CloudWatchLogs",
           "Effect": "Allow",
           "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
-          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-events*:*"
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/${LAMBDA_PREFIX}-events*:*"
         },
         {
           "Sid": "EventsTableCRUD",
@@ -168,8 +168,8 @@
             "dynamodb:Scan"
           ],
           "Resource": [
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events/index/*"
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_EVENTS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_EVENTS_TABLE}/index/*"
           ]
         },
         {
@@ -177,9 +177,9 @@
           "Effect": "Allow",
           "Action": ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan"],
           "Resource": [
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings"
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}/index/*",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_WINGS_TABLE}"
           ]
         },
         {
@@ -192,7 +192,7 @@
           "Sid": "InvokeStepFunction",
           "Effect": "Allow",
           "Action": ["states:StartSyncExecution", "states:StartExecution"],
-          "Resource": "arn:aws:states:${AWS_REGION}:${AWS_ACCOUNT_ID}:stateMachine:avlgi-event-publication"
+          "Resource": "arn:aws:states:${AWS_REGION}:${AWS_ACCOUNT_ID}:stateMachine:${STATE_MACHINE_NAME}"
         },
         {
           "Sid": "CognitoTokenValidation",
@@ -209,7 +209,7 @@
           "Sid": "CloudWatchLogs",
           "Effect": "Allow",
           "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
-          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-notifications*:*"
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/${LAMBDA_PREFIX}-notifications*:*"
         },
         {
           "Sid": "NotificationsAndAnnouncements",
@@ -224,8 +224,8 @@
             "dynamodb:Scan"
           ],
           "Resource": [
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events/index/*"
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_EVENTS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_EVENTS_TABLE}/index/*"
           ]
         },
         {
@@ -233,8 +233,8 @@
           "Effect": "Allow",
           "Action": ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan"],
           "Resource": [
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
-            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*"
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/${DYNAMODB_USERS_TABLE}/index/*"
           ]
         },
         {
@@ -253,8 +253,8 @@
           "Effect": "Allow",
           "Action": ["lambda:InvokeFunction"],
           "Resource": [
-            "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-events",
-            "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-notifications"
+            "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:${LAMBDA_PREFIX}-events",
+            "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:${LAMBDA_PREFIX}-notifications"
           ]
         },
         {

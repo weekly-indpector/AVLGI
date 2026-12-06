@@ -110,13 +110,7 @@ export default function EventsPage() {
     setUploadingPoster(true);
     setError('');
     try {
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      const res = await api.uploadPosterBase64(file.name, dataUrl);
+      const res = await api.uploadPoster(file);
       setForm((prev) => ({ ...prev, poster_key: res.key, poster_url: res.poster_url }));
     } catch (err) {
       setError(err.message || 'Poster upload failed.');

@@ -9,6 +9,13 @@ venv/
 # Environment
 .env
 .env.local
+frontend/.env.local
+frontend/.env.*.local
+
+# Deployment artifacts & generated demo credentials
+deployment_manifest.json
+deployment_config.json
+.avlgi_aws_demo_credentials*
 
 # Local runtime data (keep .gitkeep)
 data/AVLGI_*.json

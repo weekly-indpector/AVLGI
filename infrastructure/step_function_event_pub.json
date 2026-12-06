@@ -24,7 +24,7 @@
     },
     "ValidateEventDetails": {
       "Type": "Task",
-      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-events",
+      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:${LAMBDA_PREFIX}-events",
       "Parameters": {
         "step": "VALIDATE_EVENT",
         "payload.$": "$.payload"
@@ -49,7 +49,7 @@
     },
     "VerifyPermissions": {
       "Type": "Task",
-      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-events",
+      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:${LAMBDA_PREFIX}-events",
       "Parameters": {
         "step": "VERIFY_PERMISSIONS",
         "actor.$": "$.actor",
@@ -68,7 +68,7 @@
     },
     "SaveEventToDynamoDB": {
       "Type": "Task",
-      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-events",
+      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:${LAMBDA_PREFIX}-events",
       "Parameters": {
         "step": "SAVE_EVENT",
         "actor.$": "$.actor",
@@ -88,7 +88,7 @@
     },
     "GenerateInAppNotifications": {
       "Type": "Task",
-      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-notifications",
+      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:${LAMBDA_PREFIX}-notifications",
       "Parameters": {
         "step": "GENERATE_NOTIFICATIONS",
         "event.$": "$.savedEvent.event"

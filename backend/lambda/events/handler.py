@@ -138,11 +138,16 @@ def lambda_handler(event: Dict[str, Any], context: Any = None) -> Dict[str, Any]
                         "steps": result.get("steps", []),
                     },
                 )
+            created_event = result["event"]
+            if created_event.get("poster_key"):
+                created_event["poster_url"] = storage_service.get_presigned_download_url(
+                    created_event["poster_key"]
+                )
             return json_response(
                 201,
                 {
                     "message": "Event published via workflow and notifications dispatched.",
-                    "event": result["event"],
+                    "event": created_event,
                     "notifications_sent": result.get("notifications_sent", 0),
                     "execution_id": result.get("execution_id"),
                     "steps": result.get("steps", []),

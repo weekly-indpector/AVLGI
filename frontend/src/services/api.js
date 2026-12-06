@@ -1,4 +1,27 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+const APP_MODE = (import.meta.env.VITE_APP_MODE || 'LOCAL').toUpperCase();
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+const SERVICE_URLS = {
+  auth: (import.meta.env.VITE_API_AUTH_URL || '').replace(/\/+$/, ''),
+  members: (import.meta.env.VITE_API_MEMBERS_URL || '').replace(/\/+$/, ''),
+  wings: (import.meta.env.VITE_API_WINGS_URL || '').replace(/\/+$/, ''),
+  events: (import.meta.env.VITE_API_EVENTS_URL || '').replace(/\/+$/, ''),
+  notifications: (import.meta.env.VITE_API_NOTIFICATIONS_URL || '').replace(/\/+$/, ''),
+};
+
+function resolveApiBase(path) {
+  if (APP_MODE !== 'AWS') {
+    return API_BASE;
+  }
+  if (path.startsWith('/api/auth')) return SERVICE_URLS.auth || API_BASE;
+  if (path.startsWith('/api/members')) return SERVICE_URLS.members || API_BASE;
+  if (path.startsWith('/api/wings')) return SERVICE_URLS.wings || API_BASE;
+  if (path.startsWith('/api/events')) return SERVICE_URLS.events || API_BASE;
+  if (path.startsWith('/api/notifications') || path.startsWith('/api/announcements')) {
+    return SERVICE_URLS.notifications || API_BASE;
+  }
+  return API_BASE;
+}
 
 function getToken() {
   return localStorage.getItem('avlgi_token') || '';
@@ -14,7 +37,8 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const base = resolveApiBase(path);
+  const res = await fetch(`${base}${path}`, {
     ...options,
     headers,
   });
@@ -91,11 +115,38 @@ export const api = {
     request(`/api/events/${eventId}`, { method: 'PUT', body: JSON.stringify(payload) }),
   cancelEvent: (eventId) => request(`/api/events/${eventId}/cancel`, { method: 'POST' }),
   deleteEvent: (eventId) => request(`/api/events/${eventId}`, { method: 'DELETE' }),
+  presignPoster: (filename, content_type, file_size) =>
+    request('/api/events/poster/presign', {
+      method: 'POST',
+      body: JSON.stringify({ filename, content_type, file_size }),
+    }),
   uploadPosterBase64: (filename, data) =>
     request('/api/events/poster/upload', {
       method: 'POST',
       body: JSON.stringify({ filename, data }),
     }),
+  uploadPoster: async (file) => {
+    if (APP_MODE === 'AWS') {
+      const contentType = file.type || 'image/png';
+      const meta = await api.presignPoster(file.name, contentType, file.size);
+      const putRes = await fetch(meta.upload_url, {
+        method: 'PUT',
+        headers: { 'Content-Type': meta.content_type || contentType },
+        body: file,
+      });
+      if (!putRes.ok) {
+        throw new Error(`S3 poster upload failed (${putRes.status})`);
+      }
+      return { key: meta.key, poster_url: meta.public_url };
+    }
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    return api.uploadPosterBase64(file.name, dataUrl);
+  },
 
   // Notifications & Announcements
   getNotifications: () => request('/api/notifications'),

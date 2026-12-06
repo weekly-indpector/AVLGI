@@ -15,6 +15,7 @@ import { api } from '../services/api';
 
 export default function AuthPage() {
   const { login } = useAuth();
+  const isAwsMode = (import.meta.env.VITE_APP_MODE || 'LOCAL').toUpperCase() === 'AWS';
   const [mode, setMode] = useState('login'); // login | register | verify | forgot
   const [wings, setWings] = useState([]);
   const [error, setError] = useState('');
@@ -83,6 +84,11 @@ export default function AuthPage() {
   const quickFillDemo = async (email) => {
     clearAlerts();
     setLoginEmail(email);
+    if (isAwsMode) {
+      setMode('login');
+      setInfo('Email filled. Enter the AWS demo password from your local credentials file to sign in.');
+      return;
+    }
     setLoginPassword('AvlgiDemo@2026');
     setSubmitting(true);
     try {
@@ -204,7 +210,7 @@ export default function AuthPage() {
 
         <div className="mt-8 pt-6 border-t border-white/15">
           <p className="text-xs font-semibold uppercase tracking-wider text-plum-200 mb-3">
-            Quick Demo Sign-In (Local Mode)
+            {isAwsMode ? 'Seeded Demo Accounts (AWS Cognito)' : 'Quick Demo Sign-In (Local Mode)'}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
             <button
@@ -242,7 +248,16 @@ export default function AuthPage() {
             </button>
           </div>
           <p className="mt-2.5 text-[11px] text-plum-200">
-            Demo password for all seeded accounts: <code className="bg-black/20 px-1.5 py-0.5 rounded">AvlgiDemo@2026</code>
+            {isAwsMode ? (
+              <>
+                Click an account above to fill its email, then enter your AWS demo password or register a new member.
+              </>
+            ) : (
+              <>
+                Demo password for all seeded accounts:{' '}
+                <code className="bg-black/20 px-1.5 py-0.5 rounded">AvlgiDemo@2026</code>
+              </>
+            )}
           </p>
         </div>
       </div>

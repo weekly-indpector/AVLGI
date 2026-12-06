@@ -88,6 +88,8 @@ def lambda_handler(event: Dict[str, Any], context: Any = None) -> Dict[str, Any]
                 "email_verified": False,
                 "bio": (body.get("bio") or "").strip(),
                 "reports_to": wing.get("wing_admin_id", ""),
+                "is_demo_seed": False,
+                "account_source": "SELF_REGISTERED",
                 "created_at": now,
                 "updated_at": now,
             }
@@ -158,7 +160,7 @@ def lambda_handler(event: Dict[str, Any], context: Any = None) -> Dict[str, Any]
                 200,
                 {
                     "message": "Verification code re-sent.",
-                    "demo_verification_code": code,
+                    "demo_verification_code": None if code == "SENT_VIA_COGNITO_EMAIL" else code,
                 },
             )
 
@@ -242,7 +244,7 @@ def lambda_handler(event: Dict[str, Any], context: Any = None) -> Dict[str, Any]
                 200,
                 {
                     "message": "Password reset code sent to your registered email.",
-                    "demo_reset_code": code,
+                    "demo_reset_code": None if code == "SENT_VIA_COGNITO_EMAIL" else code,
                 },
             )
 

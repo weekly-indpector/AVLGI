@@ -322,7 +322,13 @@ class AwsCognitoService:
                 AuthFlow="USER_PASSWORD_AUTH",
                 AuthParameters={"USERNAME": email.strip().lower(), "PASSWORD": password},
             )
-            auth_result = resp["AuthenticationResult"]
+            if resp.get("ChallengeName") == "NEW_PASSWORD_REQUIRED":
+                raise PermissionError(
+                    "Temporary password must be replaced before sign-in. Use Forgot Password or contact your administrator."
+                )
+            auth_result = resp.get("AuthenticationResult")
+            if not auth_result or "AccessToken" not in auth_result:
+                raise PermissionError("Additional authentication challenge is required by Cognito.")
             return auth_result["AccessToken"], {"email": email.strip().lower()}
         except Exception as exc:
             raise self._translate_error(exc) from exc
