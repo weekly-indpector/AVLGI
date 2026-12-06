@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #faf8f9;
+    color: #1e293b;
+  }
+}
+
+.card-surface {
+  @apply bg-white border border-slate-200/80 rounded-xl shadow-sm;
+}

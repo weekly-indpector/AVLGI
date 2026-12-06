@@ -1,0 +1,127 @@
+{
+  "Comment": "AVLGI Event Publication Workflow (AWS Step Functions EXPRESS synchronous workflow)",
+  "StartAt": "ReceiveEventRequest",
+  "States": {
+    "ReceiveEventRequest": {
+      "Type": "Pass",
+      "Comment": "1. Receive event publication request and initialize workflow metadata.",
+      "Parameters": {
+        "execution_id.$": "$$.Execution.Name",
+        "payload.$": "$.payload",
+        "actor.$": "$.actor",
+        "step1": {
+          "step": "1_ReceiveEventRequest",
+          "status": "SUCCEEDED",
+          "detail": "Received event publication payload."
+        },
+        "step6": {
+          "step": "6_ReturnPublicationResult",
+          "status": "SUCCEEDED",
+          "detail": "Event publication workflow completed."
+        }
+      },
+      "Next": "ValidateEventDetails"
+    },
+    "ValidateEventDetails": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-events",
+      "Parameters": {
+        "step": "VALIDATE_EVENT",
+        "payload.$": "$.payload"
+      },
+      "ResultPath": "$.validation",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.SdkClientException"],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 1,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "PublicationFailed"
+        }
+      ],
+      "Next": "VerifyPermissions"
+    },
+    "VerifyPermissions": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-events",
+      "Parameters": {
+        "step": "VERIFY_PERMISSIONS",
+        "actor.$": "$.actor",
+        "payload.$": "$.payload",
+        "wing.$": "$.validation.wing"
+      },
+      "ResultPath": "$.authz",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "PublicationFailed"
+        }
+      ],
+      "Next": "SaveEventToDynamoDB"
+    },
+    "SaveEventToDynamoDB": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-events",
+      "Parameters": {
+        "step": "SAVE_EVENT",
+        "actor.$": "$.actor",
+        "payload.$": "$.payload",
+        "wing.$": "$.validation.wing",
+        "execution_id.$": "$.execution_id"
+      },
+      "ResultPath": "$.savedEvent",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "PublicationFailed"
+        }
+      ],
+      "Next": "GenerateInAppNotifications"
+    },
+    "GenerateInAppNotifications": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-notifications",
+      "Parameters": {
+        "step": "GENERATE_NOTIFICATIONS",
+        "event.$": "$.savedEvent.event"
+      },
+      "ResultPath": "$.notifications",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "PublicationFailed"
+        }
+      ],
+      "Next": "ReturnPublicationResult"
+    },
+    "ReturnPublicationResult": {
+      "Type": "Pass",
+      "Comment": "6. Return structured publication result to caller.",
+      "Parameters": {
+        "status": "SUCCEEDED",
+        "execution_id.$": "$.execution_id",
+        "event.$": "$.savedEvent.event",
+        "notifications_sent.$": "$.notifications.notifications_sent",
+        "steps.$": "States.Array($.step1, $.validation, $.authz, $.savedEvent, $.notifications, $.step6)"
+      },
+      "Next": "PublicationSucceeded"
+    },
+    "PublicationSucceeded": {
+      "Type": "Succeed"
+    },
+    "PublicationFailed": {
+      "Type": "Fail",
+      "Error": "EventPublicationError",
+      "Cause": "Event validation, authorization, persistence, or notification dispatch failed."
+    }
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "description": "Least-privilege IAM role policies for AVLGI Lambda functions and Step Functions",
+  "lambda_assume_role_policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": { "Service": "lambda.amazonaws.com" },
+        "Action": "sts:AssumeRole"
+      }
+    ]
+  },
+  "stepfunctions_assume_role_policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": { "Service": "states.amazonaws.com" },
+        "Action": "sts:AssumeRole"
+      }
+    ]
+  },
+  "roles": {
+    "avlgi-auth-lambda-role": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "CloudWatchLogs",
+          "Effect": "Allow",
+          "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-auth*:*"
+        },
+        {
+          "Sid": "UsersTableReadWrite",
+          "Effect": "Allow",
+          "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query", "dynamodb:Scan"],
+          "Resource": [
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*"
+          ]
+        },
+        {
+          "Sid": "WingsReadOnly",
+          "Effect": "Allow",
+          "Action": ["dynamodb:GetItem", "dynamodb:Scan"],
+          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings"
+        },
+        {
+          "Sid": "CognitoPoolClientFlows",
+          "Effect": "Allow",
+          "Action": [
+            "cognito-idp:SignUp",
+            "cognito-idp:ConfirmSignUp",
+            "cognito-idp:ResendConfirmationCode",
+            "cognito-idp:InitiateAuth",
+            "cognito-idp:ForgotPassword",
+            "cognito-idp:ConfirmForgotPassword"
+          ],
+          "Resource": "arn:aws:cognito-idp:${AWS_REGION}:${AWS_ACCOUNT_ID}:userpool/${COGNITO_USER_POOL_ID}"
+        },
+        {
+          "Sid": "CognitoTokenScopedCalls",
+          "Effect": "Allow",
+          "Action": ["cognito-idp:GetUser", "cognito-idp:ChangePassword"],
+          "Resource": "*"
+        }
+      ]
+    },
+    "avlgi-members-lambda-role": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "CloudWatchLogs",
+          "Effect": "Allow",
+          "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-members*:*"
+        },
+        {
+          "Sid": "UsersAndWingsAccess",
+          "Effect": "Allow",
+          "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query", "dynamodb:Scan"],
+          "Resource": [
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings"
+          ]
+        },
+        {
+          "Sid": "WelcomeNotificationWrite",
+          "Effect": "Allow",
+          "Action": ["dynamodb:PutItem"],
+          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events"
+        },
+        {
+          "Sid": "CognitoAdminManageUsers",
+          "Effect": "Allow",
+          "Action": [
+            "cognito-idp:AdminCreateUser",
+            "cognito-idp:AdminSetUserPassword",
+            "cognito-idp:AdminEnableUser",
+            "cognito-idp:AdminDisableUser"
+          ],
+          "Resource": "arn:aws:cognito-idp:${AWS_REGION}:${AWS_ACCOUNT_ID}:userpool/${COGNITO_USER_POOL_ID}"
+        },
+        {
+          "Sid": "CognitoTokenValidation",
+          "Effect": "Allow",
+          "Action": ["cognito-idp:GetUser"],
+          "Resource": "*"
+        }
+      ]
+    },
+    "avlgi-wings-lambda-role": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "CloudWatchLogs",
+          "Effect": "Allow",
+          "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-wings*:*"
+        },
+        {
+          "Sid": "WingsReadWriteAndStatsRead",
+          "Effect": "Allow",
+          "Action": ["dynamodb:GetItem", "dynamodb:Scan", "dynamodb:Query"],
+          "Resource": [
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings/index/*",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events/index/*"
+          ]
+        },
+        {
+          "Sid": "WingsUpdate",
+          "Effect": "Allow",
+          "Action": ["dynamodb:UpdateItem"],
+          "Resource": "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings"
+        },
+        {
+          "Sid": "CognitoTokenValidation",
+          "Effect": "Allow",
+          "Action": ["cognito-idp:GetUser"],
+          "Resource": "*"
+        }
+      ]
+    },
+    "avlgi-events-lambda-role": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "CloudWatchLogs",
+          "Effect": "Allow",
+          "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-events*:*"
+        },
+        {
+          "Sid": "EventsTableCRUD",
+          "Effect": "Allow",
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:PutItem",
+            "dynamodb:UpdateItem",
+            "dynamodb:DeleteItem",
+            "dynamodb:BatchWriteItem",
+            "dynamodb:Query",
+            "dynamodb:Scan"
+          ],
+          "Resource": [
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events/index/*"
+          ]
+        },
+        {
+          "Sid": "ReadUsersAndWings",
+          "Effect": "Allow",
+          "Action": ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan"],
+          "Resource": [
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Wings"
+          ]
+        },
+        {
+          "Sid": "S3PostersPresignedAccess",
+          "Effect": "Allow",
+          "Action": ["s3:PutObject", "s3:GetObject"],
+          "Resource": "arn:aws:s3:::${S3_BUCKET_NAME}/posters/*"
+        },
+        {
+          "Sid": "InvokeStepFunction",
+          "Effect": "Allow",
+          "Action": ["states:StartSyncExecution", "states:StartExecution"],
+          "Resource": "arn:aws:states:${AWS_REGION}:${AWS_ACCOUNT_ID}:stateMachine:avlgi-event-publication"
+        },
+        {
+          "Sid": "CognitoTokenValidation",
+          "Effect": "Allow",
+          "Action": ["cognito-idp:GetUser"],
+          "Resource": "*"
+        }
+      ]
+    },
+    "avlgi-notifications-lambda-role": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "CloudWatchLogs",
+          "Effect": "Allow",
+          "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+          "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/lambda/avlgi-notifications*:*"
+        },
+        {
+          "Sid": "NotificationsAndAnnouncements",
+          "Effect": "Allow",
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:PutItem",
+            "dynamodb:UpdateItem",
+            "dynamodb:DeleteItem",
+            "dynamodb:BatchWriteItem",
+            "dynamodb:Query",
+            "dynamodb:Scan"
+          ],
+          "Resource": [
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Events/index/*"
+          ]
+        },
+        {
+          "Sid": "ReadActiveUsersForAuthAndBroadcast",
+          "Effect": "Allow",
+          "Action": ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan"],
+          "Resource": [
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users",
+            "arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/AVLGI_Users/index/*"
+          ]
+        },
+        {
+          "Sid": "CognitoTokenValidation",
+          "Effect": "Allow",
+          "Action": ["cognito-idp:GetUser"],
+          "Resource": "*"
+        }
+      ]
+    },
+    "avlgi-stepfunctions-role": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "InvokeAvlgiWorkflowLambdas",
+          "Effect": "Allow",
+          "Action": ["lambda:InvokeFunction"],
+          "Resource": [
+            "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-events",
+            "arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function:avlgi-notifications"
+          ]
+        },
+        {
+          "Sid": "StepFunctionsCloudWatchLogs",
+          "Effect": "Allow",
+          "Action": [
+            "logs:CreateLogDelivery",
+            "logs:GetLogDelivery",
+            "logs:UpdateLogDelivery",
+            "logs:DeleteLogDelivery",
+            "logs:ListLogDeliveries",
+            "logs:PutResourcePolicy",
+            "logs:DescribeResourcePolicies",
+            "logs:DescribeLogGroups",
+            "logs:PutLogEvents"
+          ],
+          "Resource": "*"
+        }
+      ]
+    }
+  }
+}

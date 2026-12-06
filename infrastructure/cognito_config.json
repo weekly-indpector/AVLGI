@@ -1,0 +1,34 @@
+{
+  "UserPoolName": "AVLGI-Users-Pool",
+  "UsernameAttributes": ["email"],
+  "AutoVerifiedAttributes": ["email"],
+  "Policies": {
+    "PasswordPolicy": {
+      "MinimumLength": 8,
+      "RequireUppercase": true,
+      "RequireLowercase": true,
+      "RequireNumbers": true,
+      "RequireSymbols": false
+    }
+  },
+  "Schema": [
+    { "Name": "email", "AttributeDataType": "String", "Required": true, "Mutable": true },
+    { "Name": "user_id", "AttributeDataType": "String", "Mutable": true }
+  ],
+  "AccountRecoverySetting": {
+    "RecoveryMechanisms": [{ "Priority": 1, "Name": "verified_email" }]
+  },
+  "AppClient": {
+    "ClientName": "avlgi-web-client",
+    "GenerateSecret": false,
+    "ExplicitAuthFlows": [
+      "ALLOW_USER_PASSWORD_AUTH",
+      "ALLOW_REFRESH_TOKEN_AUTH",
+      "ALLOW_USER_SRP_AUTH"
+    ]
+  },
+  "UserPoolTags": {
+    "Project": "AVLGI",
+    "ManagedBy": "AVLGI-Scripts"
+  }
+}

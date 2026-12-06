@@ -1,0 +1,110 @@
+{
+  "billing_mode_note": "Uses PAY_PER_REQUEST (On-Demand) to avoid idle provisioned capacity charges.",
+  "tables": [
+    {
+      "TableName": "AVLGI_Users",
+      "BillingMode": "PAY_PER_REQUEST",
+      "AttributeDefinitions": [
+        { "AttributeName": "user_id", "AttributeType": "S" },
+        { "AttributeName": "email", "AttributeType": "S" },
+        { "AttributeName": "member_id", "AttributeType": "S" },
+        { "AttributeName": "wing_id", "AttributeType": "S" },
+        { "AttributeName": "status", "AttributeType": "S" }
+      ],
+      "KeySchema": [
+        { "AttributeName": "user_id", "KeyType": "HASH" }
+      ],
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "email-index",
+          "KeySchema": [{ "AttributeName": "email", "KeyType": "HASH" }],
+          "Projection": { "ProjectionType": "ALL" }
+        },
+        {
+          "IndexName": "member_id-index",
+          "KeySchema": [{ "AttributeName": "member_id", "KeyType": "HASH" }],
+          "Projection": { "ProjectionType": "ALL" }
+        },
+        {
+          "IndexName": "wing_id-status-index",
+          "KeySchema": [
+            { "AttributeName": "wing_id", "KeyType": "HASH" },
+            { "AttributeName": "status", "KeyType": "RANGE" }
+          ],
+          "Projection": { "ProjectionType": "ALL" }
+        }
+      ],
+      "Tags": [
+        { "Key": "Project", "Value": "AVLGI" },
+        { "Key": "ManagedBy", "Value": "AVLGI-Scripts" }
+      ]
+    },
+    {
+      "TableName": "AVLGI_Wings",
+      "BillingMode": "PAY_PER_REQUEST",
+      "AttributeDefinitions": [
+        { "AttributeName": "wing_id", "AttributeType": "S" },
+        { "AttributeName": "name", "AttributeType": "S" }
+      ],
+      "KeySchema": [
+        { "AttributeName": "wing_id", "KeyType": "HASH" }
+      ],
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "name-index",
+          "KeySchema": [{ "AttributeName": "name", "KeyType": "HASH" }],
+          "Projection": { "ProjectionType": "ALL" }
+        }
+      ],
+      "Tags": [
+        { "Key": "Project", "Value": "AVLGI" },
+        { "Key": "ManagedBy", "Value": "AVLGI-Scripts" }
+      ]
+    },
+    {
+      "TableName": "AVLGI_Events",
+      "BillingMode": "PAY_PER_REQUEST",
+      "AttributeDefinitions": [
+        { "AttributeName": "event_id", "AttributeType": "S" },
+        { "AttributeName": "record_type", "AttributeType": "S" },
+        { "AttributeName": "event_date", "AttributeType": "S" },
+        { "AttributeName": "wing_id", "AttributeType": "S" },
+        { "AttributeName": "recipient_id", "AttributeType": "S" },
+        { "AttributeName": "created_at", "AttributeType": "S" }
+      ],
+      "KeySchema": [
+        { "AttributeName": "event_id", "KeyType": "HASH" }
+      ],
+      "GlobalSecondaryIndexes": [
+        {
+          "IndexName": "record_type-date-index",
+          "KeySchema": [
+            { "AttributeName": "record_type", "KeyType": "HASH" },
+            { "AttributeName": "event_date", "KeyType": "RANGE" }
+          ],
+          "Projection": { "ProjectionType": "ALL" }
+        },
+        {
+          "IndexName": "wing_id-date-index",
+          "KeySchema": [
+            { "AttributeName": "wing_id", "KeyType": "HASH" },
+            { "AttributeName": "event_date", "KeyType": "RANGE" }
+          ],
+          "Projection": { "ProjectionType": "ALL" }
+        },
+        {
+          "IndexName": "recipient_id-created_at-index",
+          "KeySchema": [
+            { "AttributeName": "recipient_id", "KeyType": "HASH" },
+            { "AttributeName": "created_at", "KeyType": "RANGE" }
+          ],
+          "Projection": { "ProjectionType": "ALL" }
+        }
+      ],
+      "Tags": [
+        { "Key": "Project", "Value": "AVLGI" },
+        { "Key": "ManagedBy", "Value": "AVLGI-Scripts" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Environment
+.env
+.env.local
+
+# Local runtime data (keep .gitkeep)
+data/AVLGI_*.json
+data/local_auth_users.json
+data/local_logs.jsonl
+data/uploads/*
+!data/uploads/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Exports
+exports/
