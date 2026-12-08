@@ -12,6 +12,7 @@ Safety guarantees:
 import argparse
 import io
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -598,11 +599,12 @@ def _update_events_lambda_sfn_arn(
 
 def build_frontend_production() -> None:
     fe_dir = BASE_DIR / "frontend"
+    npm_cmd = shutil.which("npm") or "npm"
     if not (fe_dir / "node_modules").exists():
         print("  Installing frontend npm dependencies...")
-        subprocess.run(["npm", "install"], cwd=fe_dir, check=True)
+        subprocess.run([npm_cmd, "install"], cwd=fe_dir, check=True)
     print("  Building frontend production bundle with AWS endpoints...")
-    subprocess.run(["npm", "run", "build"], cwd=fe_dir, check=True)
+    subprocess.run([npm_cmd, "run", "build"], cwd=fe_dir, check=True)
     print("  [READY] Frontend production build completed (frontend/dist).")
 
 
